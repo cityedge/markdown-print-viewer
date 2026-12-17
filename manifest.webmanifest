@@ -30,6 +30,7 @@
   "file_handlers": [
     {
       "action": "./",
+      "launch_type": "multiple-clients",
       "accept": {
         "text/markdown": [
           ".md",
@@ -41,9 +42,6 @@
     }
   ],
   "launch_handler": {
-    "client_mode": [
-      "focus-existing",
-      "auto"
-    ]
+    "client_mode": "navigate-new"
   }
 }

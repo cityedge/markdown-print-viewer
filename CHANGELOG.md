@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.8.0 - 2026-12-17
+
+- Request a new installed-app window for each Markdown file launched from Explorer. Keep every file delivered to an existing window, including batched and successive launches.
+- Add document tabs to the standard and fully offline editions. The picker, Ctrl+O and drag and drop accept multiple files. Tabs retain reading positions, rendered diagrams and image folders within the current session.
+- Keep print and Word output scoped to the selected document and preserve the original filename when switching during export.
+- Add regression tests for PWA launch delivery, tab navigation and closing, duplicate filenames, isolated images, mobile layouts and returning to an interrupted diagram render.
+
 ## 1.7.1 - 2026-11-13
 
 - Link Mermaid diagram text size to the document Size control. Scale the complete diagram at 9–12 pt while preserving label, box and arrow placement; apply the scale after page fitting so wide and tall diagrams also respond.

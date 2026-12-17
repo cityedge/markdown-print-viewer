@@ -186,7 +186,11 @@ async function checkLicenses(page, label) {
     await page.waitForFunction(() => !document.querySelector('.mermaid-staging'));
     assert.equal(await page.locator('#rendered h1').innerText(), 'New document');
     assert.equal(await page.locator('.mermaid-diagram').count(), 0);
-    results.push('Slow rendering blocks export and cannot overwrite a newly opened file');
+    await page.locator('#documentTabs .tab-name').filter({ hasText: 'old.md' }).click();
+    await ready(page);
+    assert.equal(await page.locator('.mermaid-diagram img').count(), 1);
+    assert.match(await page.title(), /^old\.md/);
+    results.push('Slow rendering blocks export, cannot overwrite a newer document and resumes on return');
     assert.deepEqual(errors, [], 'No unexpected browser errors');
     await context.close();
 
@@ -226,7 +230,7 @@ async function checkLicenses(page, label) {
         }
       });
       assert(await livePage.evaluate(async () => {
-        const cache = await caches.open('markdown-print-viewer-v1.7.1');
+        const cache = await caches.open('markdown-print-viewer-v1.8.0');
         return Boolean(await cache.match('https://cdn.jsdelivr.net/npm/mermaid@12.3.0/dist/mermaid.min.js'));
       }), 'Live CDN Mermaid is precached');
       await upload(livePage, demo);

@@ -4,11 +4,12 @@
 
 Markdown Print Viewer is a lightweight browser app for rendering Markdown as a document, printing it through the browser's native print dialog, and exporting it to an editable Microsoft Word `.docx` file. It deliberately does not include Markdown editing features.
 
-**Version 1.7.1**
+**Version 1.8.0**
 
 ## Features
 
 - Drag and drop a Markdown file to render it immediately
+- Switch between multiple Markdown documents in tabs and keep a reading position for each one
 - CommonMark / GFM-oriented rendering with tables, task lists, footnotes, and embedded HTML
 - Embedded HTML is sanitized with DOMPurify
 - Render `mermaid` code fences as diagrams, including print, PDF, and Word output
@@ -30,6 +31,17 @@ Markdown Print Viewer is a lightweight browser app for rendering Markdown as a d
 
 ## Usage
 
+### Opening multiple documents
+
+On Windows, the installed standard edition requests a separate app window for each Markdown file opened from Explorer in supporting browsers. Arrange the windows side by side to compare documents. Files delivered together to one window open in separate tabs.
+
+In both editions, use **Open Markdown**, Ctrl+O or drag and drop to add files. If you select several at once, the first is displayed.
+
+- Tabs appear above the document when you open a second file. Select a name to switch tabs or × to close one. Numbers distinguish files with the same name.
+- When a tab name has focus, use the left and right arrows to switch, Home / End to reach the first or last tab, and Delete to close the selected tab.
+- Each tab keeps its reading position and image folder. Print and Word export use only the active document.
+- Tabs and document contents stay in the current window. Reloading or closing it clears the tabs. Original files are unchanged.
+
 ### Standard edition
 
 Open the repository-root `index.html` in Chrome or Edge.
@@ -46,7 +58,7 @@ The standard edition loads pinned JavaScript dependencies from jsDelivr at runti
 
 `offline/index.html` is a self-contained edition with all required JavaScript libraries embedded into the HTML file.
 
-Users can extract `markdown-print-viewer-v1.7.1-offline.zip` and open the included, already-built `index.html`. No build is required to use it.
+Users can extract `markdown-print-viewer-v1.8.0-offline.zip` and open the included, already-built `index.html`. No build is required to use it.
 
 To rebuild, run `BUILD_RELEASE.cmd` on Windows while connected. It downloads and SHA-256 verifies the pinned dependencies, embeds the supplied complete notices and source links, and creates `offline/index.html`. It also creates the standard and offline ZIPs plus `SHA256SUMS.txt` under `dist/`. The standard ZIP includes the offline template and build files.
 

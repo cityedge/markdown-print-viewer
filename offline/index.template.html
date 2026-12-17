@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Markdown Print Viewer</title>
-  <meta name="application-name" content="Markdown Print Viewer v1.7.1">
+  <meta name="application-name" content="Markdown Print Viewer v1.8.0">
   <meta name="color-scheme" content="dark">
 
   <!--
-    Markdown Print Viewer v1.7.1 standard edition
+    Markdown Print Viewer v1.8.0 standard edition
     Rendering engine: markdown-it + task-lists + footnote
     Sanitizer: DOMPurify
     Word export: docx.js
@@ -58,6 +58,7 @@
     .app {
       min-height: 100vh;
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       grid-template-rows: auto auto 1fr;
     }
 
@@ -252,6 +253,50 @@
     .status-dot.ok { background: #4caf73; }
     .status-dot.error { background: #e35d6a; }
     .status-spacer { margin-left: auto; }
+    .document-tabs {
+      display: flex;
+      position: relative;
+      order: 6;
+      flex: 0 0 100%;
+      min-width: 0;
+      gap: 5px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #56606d transparent;
+    }
+    .document-tabs[hidden] { display: none; }
+    .document-tab {
+      display: flex;
+      flex: 0 0 auto;
+      align-items: center;
+      padding-right: 3px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--panel-2);
+      color: #bcc5d0;
+    }
+    .document-tab.active {
+      background: var(--accent-soft);
+      border-color: color-mix(in srgb, var(--accent) 60%, var(--border));
+      color: var(--accent);
+    }
+    .document-tab button {
+      padding: 9px 10px;
+      border: 0;
+      border-radius: 5px;
+      color: inherit;
+      background: transparent;
+      font-size: 12px;
+      line-height: 16px;
+    }
+    .document-tab button:hover { background: rgba(255,255,255,.08); }
+    .document-tab button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    .document-tab .tab-name {
+      max-width: min(230px, 58vw);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .document-tab .tab-close { padding: 7px 8px; font-size: 17px; font-weight: 400; }
     .license-dialog { width: min(1080px, 96vw); height: 90vh; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--panel); color: var(--text); }
     .license-dialog::backdrop { background: rgba(0, 0, 0, .7); }
     .license-dialog-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
@@ -692,7 +737,7 @@
       <div class="brand" id="brandToggle" role="button" tabindex="0" aria-expanded="true">
         <div class="brand-mark">M↓</div>
         <div class="brand-copy">
-          <div class="brand-title">Markdown Print Viewer <span class="version-badge">v1.7.1</span></div>
+          <div class="brand-title">Markdown Print Viewer <span class="version-badge">v1.8.0</span></div>
           <div class="file-name" id="fileName">ファイル未選択 / No file selected</div>
         </div>
       </div>
@@ -745,8 +790,9 @@
       <button id="wordBtn" type="button" disabled>Word出力</button>
       <button id="printBtn" type="button" disabled>印刷</button>
       <button id="langBtn" type="button" title="Switch language">EN</button>
-      <input id="fileInput" type="file" accept=".md,.markdown,.mdown,.mkd,text/markdown,text/plain">
+      <input id="fileInput" type="file" multiple accept=".md,.markdown,.mdown,.mkd,text/markdown,text/plain">
       <input id="folderInput" type="file" webkitdirectory directory multiple>
+      <div class="document-tabs" id="documentTabs" role="group" aria-label="開いている文書" hidden></div>
     </header>
 
     <div class="statusbar">
@@ -794,6 +840,9 @@
           licenseTitle: 'ライセンスとソースの入手先',
           close: '閉じる',
           noFile: 'ファイル未選択 / No file selected',
+          openDocuments: '開いている文書',
+          closeDocument: name => '「' + name + '」を閉じる',
+          partialOpen: count => count + '件のファイルを開けませんでした。',
           open: 'Markdownを開く',
           openFolder: 'フォルダを開く',
           print: '印刷',
@@ -825,10 +874,9 @@
           libError: 'Markdownレンダリングライブラリを読み込めませんでした。通常版ではネット接続を、オフライン版ではビルド状態を確認してください。',
           invalid: 'Markdownファイルを選択してください。',
           readError: 'ファイルを読み込めませんでした。',
-          launchReadError: 'Windowsから渡されたMarkdownファイルを開けませんでした。',
           drop: '.md ファイルをここにドロップ',
           emptyTitle: 'Markdownを文書として表示・印刷',
-          emptyText: 'Markdownファイルをドラッグ＆ドロップするか、上の「Markdownを開く」から選択してください。画像が相対パスの場合は「フォルダを開く」を追加で実行してください。',
+          emptyText: 'Markdownファイルをドロップするか、「Markdownを開く」から選択してください。複数の文書はタブで切り替えられます。',
           folderLabel: name => `Folder: ${name || '—'}`,
           fontLabel: 'フォント',
           sizeLabel: 'サイズ',
@@ -851,6 +899,9 @@
           licenseTitle: 'Licenses and source code',
           close: 'Close',
           noFile: 'No file selected',
+          openDocuments: 'Open documents',
+          closeDocument: name => 'Close ' + name,
+          partialOpen: count => 'Could not open ' + count + ' file(s).',
           open: 'Open Markdown',
           openFolder: 'Open Folder',
           print: 'Print',
@@ -884,7 +935,7 @@
           readError: 'The file could not be read.',
           drop: 'Drop a .md file here',
           emptyTitle: 'View and print Markdown as a document',
-          emptyText: 'Drag and drop a Markdown file, or choose one with “Open Markdown”. If images use relative paths, also choose “Open Folder”.',
+          emptyText: 'Drop Markdown files here or choose them with “Open Markdown”. Use the tabs to switch between documents.',
           folderLabel: name => `Folder: ${name || '—'}`,
           fontLabel: 'Font',
           sizeLabel: 'Size',
@@ -905,24 +956,18 @@
       };
 
       let language = localStorage.getItem('mpv.lang') || 'ja';
-      let currentFileName = '';
-      let currentFile = null;
-      let currentSource = '';
-      let currentMarkdownPath = null; // Path relative to the selected folder root, e.g. docs/readme.md
-      let hasDocument = false;
+      const tabs = [];
+      let activeTab = null;
+      let selectedFolder = { name: '', files: new Map() };
+      let openQueue = Promise.resolve();
+      let pendingOpens = 0;
+      let exportingTab = null;
       let md = null;
       let dragDepth = 0;
       let controlsCollapsed = false;
       let renderRevision = 0;
-      let fileOpenRevision = 0;
       let isRendering = false;
       let mermaidSequence = 0;
-
-      // Folder state is deliberately independent from the current Markdown state.
-      let currentFolderName = '';
-      let folderFiles = new Map(); // normalized path -> File, relative to selected folder root
-      let folderRootPrefix = '';
-      let objectUrls = [];
 
       const els = {
         app: document.querySelector('.app'),
@@ -951,6 +996,7 @@
         fileInput: document.getElementById('fileInput'),
         folderInput: document.getElementById('folderInput'),
         fileName: document.getElementById('fileName'),
+        documentTabs: document.getElementById('documentTabs'),
         folderStatus: document.getElementById('folderStatus'),
         statusDot: document.getElementById('statusDot'),
         statusText: document.getElementById('statusText'),
@@ -971,6 +1017,7 @@
       }
 
       function updateFolderLabel() {
+        const currentFolderName = selectedFolder.name;
         els.folderStatus.textContent = t('folderLabel', currentFolderName);
         els.folderStatus.title = currentFolderName || '';
       }
@@ -998,7 +1045,7 @@
         els.folderBtn.textContent = t('openFolder');
         els.wordBtn.textContent = t('word');
         els.printBtn.textContent = t('print');
-        refreshWordButton();
+        refreshOutputButtons();
         els.langBtn.textContent = language === 'ja' ? 'EN' : '日本語';
         els.fontLabel.textContent = t('fontLabel');
         els.sizeLabel.textContent = t('sizeLabel');
@@ -1014,15 +1061,20 @@
         els.lineSpacingSelect.options[1].textContent = t('standardSpacing');
         els.lineSpacingSelect.options[2].textContent = t('wideSpacing');
         applyControlsState();
-        els.fileName.textContent = currentFileName || t('noFile');
+        els.fileName.textContent = activeTab?.file.name || t('noFile');
+        updateTabs();
         updateFolderLabel();
-        if (!hasDocument) setStatus(t('idle'));
+        if (!activeTab) setStatus(t('idle'));
         const drop = els.dropOverlay.querySelector('.drop-card');
         drop.innerHTML = language === 'ja' ? '<strong>.md</strong> ファイルをここにドロップ' : '<strong>.md</strong> ' + t('drop').replace('.md ', '');
         const h = els.emptyState.querySelector('h1');
         const p = els.emptyState.querySelector('p');
         h.textContent = t('emptyTitle');
         p.textContent = t('emptyText');
+        localizeDiagramLabels();
+      }
+
+      function localizeDiagramLabels() {
         els.rendered.querySelectorAll('[data-mermaid-message]').forEach(el => {
           el.textContent = t(el.dataset.mermaidMessage);
         });
@@ -1138,9 +1190,9 @@
         });
       }
 
-      function revokeObjectUrls() {
-        objectUrls.forEach(url => URL.revokeObjectURL(url));
-        objectUrls = [];
+      function revokeObjectUrls(tab) {
+        tab.urls.forEach(url => URL.revokeObjectURL(url));
+        tab.urls.length = 0;
       }
 
       function normalizePath(path) {
@@ -1181,7 +1233,8 @@
       }
 
       async function resolveLocalImages() {
-        revokeObjectUrls();
+        const { path: currentMarkdownPath, folder: { files: folderFiles }, urls: objectUrls } = activeTab;
+        revokeObjectUrls(activeTab);
         if (!folderFiles.size) return { total: 0, resolved: 0 };
 
         const baseDir = dirname(currentMarkdownPath || '');
@@ -1463,43 +1516,44 @@
         return failed;
       }
 
-      async function renderMarkdown(source, fileName, statusOverride = null) {
+      function refreshOutputButtons() {
+        const busy = isRendering || pendingOpens > 0;
+        els.rendered.setAttribute('aria-busy', String(busy));
+        els.printBtn.disabled = busy || !activeTab?.result || !!exportingTab;
+        els.wordBtn.disabled = els.printBtn.disabled || !docxAvailable();
+        els.wordBtn.title = docxAvailable() ? t('wordTitle') : t('wordUnavailable');
+      }
+
+      function showRenderResult(result, statusOverride) {
+        if (result.mermaidFailed) {
+          setStatus(t('mermaidFailed', result.mermaidFailed), 'error');
+        } else if (statusOverride) {
+          setStatus(statusOverride, 'ok');
+        } else if (result.total > 0) {
+          setStatus(t('loadedImages', result.resolved, result.total), result.resolved === result.total ? 'ok' : 'error');
+        } else {
+          setStatus(t('loaded'), 'ok');
+        }
+      }
+
+      async function renderMarkdown(tab, statusOverride = null) {
         if (!md && !initMarkdown()) return;
         const revision = ++renderRevision;
+        tab.result = null;
+        tab.compat = els.japaneseCompat.checked;
         isRendering = true;
-        els.rendered.setAttribute('aria-busy', 'true');
-        els.printBtn.disabled = true;
-        refreshWordButton();
+        refreshOutputButtons();
         try {
-          const cleanSource = source.replace(/^\uFEFF/, '');
-          const renderSource = prepareJapaneseCompatibleSource(cleanSource);
+          const renderSource = prepareJapaneseCompatibleSource(tab.source);
           const html = md.render(renderSource);
           els.rendered.innerHTML = sanitize(html);
           postProcess();
-
-          currentFileName = fileName;
-          currentSource = cleanSource;
-          hasDocument = true;
-          els.fileName.textContent = fileName;
-          document.title = `${fileName} — Markdown Print Viewer`;
-          els.emptyState.hidden = true;
-          els.rendered.hidden = false;
           const imageResult = await resolveLocalImages();
           const mermaidFailed = await renderMermaid(revision);
           if (revision !== renderRevision) return;
           imageResult.mermaidFailed = mermaidFailed;
-          if (mermaidFailed) {
-            setStatus(t('mermaidFailed', mermaidFailed), 'error');
-          } else if (statusOverride) {
-            setStatus(statusOverride, 'ok');
-          } else if (imageResult.total > 0) {
-            setStatus(t('loadedImages', imageResult.resolved, imageResult.total), imageResult.resolved === imageResult.total ? 'ok' : 'error');
-          } else {
-            setStatus(t('loaded'), 'ok');
-          }
-          els.workspace.scrollTop = 0;
-          els.workspace.scrollLeft = 0;
-          window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+          tab.result = imageResult;
+          showRenderResult(imageResult, statusOverride);
           return imageResult;
         } catch (err) {
           if (revision !== renderRevision) return;
@@ -1511,9 +1565,7 @@
         } finally {
           if (revision === renderRevision) {
             isRendering = false;
-            els.rendered.setAttribute('aria-busy', 'false');
-            els.printBtn.disabled = !hasDocument;
-            refreshWordButton();
+            refreshOutputButtons();
           }
         }
       }
@@ -1530,12 +1582,21 @@
         return file ? `${file.name}\n${file.size}\n${file.lastModified}` : '';
       }
 
-      async function identifyMarkdownPathInFolder(file) {
+      async function identifyMarkdownPathInFolder(file, currentSource, folderFiles, inherit = false) {
         if (!file || !folderFiles.size) return null;
 
-        // Fast path: exact metadata match, usually sufficient for a dropped File.
         const fp = fileFingerprint(file);
         let candidates = [...folderFiles.entries()].filter(([, candidate]) => fileFingerprint(candidate) === fp);
+        // A different folder can also contain a README.md. Only reuse a previous
+        // tab's folder if both the metadata and the source match unambiguously.
+        if (inherit) {
+          if (candidates.length !== 1) return null;
+          const [path, candidate] = candidates[0];
+          try {
+            const text = (await candidate.text()).replace(/^\uFEFF/, '');
+            return text === currentSource ? path : null;
+          } catch (_) { return null; }
+        }
         if (candidates.length === 1) return candidates[0][0];
 
         // Narrow by filename, then compare actual Markdown text if needed.
@@ -1552,43 +1613,162 @@
         return null;
       }
 
-      async function openFile(file, knownPath = null, statusOverride = null) {
-        if (!file) return;
-        if (!looksLikeMarkdown(file)) {
-          setStatus(t('invalid'), 'error');
+      // Only the active panel is attached, so footnotes, print and Word all see one document.
+      function updateTabs() {
+        const bar = els.documentTabs;
+        bar.setAttribute('aria-label', t('openDocuments'));
+        // Once shown, retain the last close button until the window is empty.
+        if (!tabs.length) bar.hidden = true;
+        if (tabs.length > 1) bar.hidden = false;
+        const counts = new Map();
+        for (const tab of tabs) {
+          const selected = tab === activeTab;
+          const count = (counts.get(tab.file.name) || 0) + 1;
+          counts.set(tab.file.name, count);
+          const label = tab.file.name + (count > 1 ? ' (' + count + ')' : '');
+          tab.button.textContent = label;
+          tab.button.title = label;
+          tab.button.setAttribute('aria-pressed', String(selected));
+          tab.button.tabIndex = selected ? 0 : -1;
+          tab.close.title = t('closeDocument', label);
+          tab.close.setAttribute('aria-label', tab.close.title);
+          tab.item.classList.toggle('active', selected);
+        }
+        if (!bar.hidden && activeTab) {
+          const { offsetLeft: left, offsetWidth: width } = activeTab.item;
+          if (left < bar.scrollLeft) bar.scrollLeft = left;
+          else if (left + width > bar.scrollLeft + bar.clientWidth) bar.scrollLeft = left + width - bar.clientWidth;
+        }
+      }
+
+      function addTab(file, source, folder, path) {
+        const item = document.createElement('div');
+        item.className = 'document-tab';
+        const button = document.createElement('button');
+        const close = document.createElement('button');
+        button.type = close.type = 'button';
+        button.className = 'tab-name';
+        close.className = 'tab-close';
+        close.textContent = '×';
+        item.append(button, close);
+        const panel = document.createElement('div');
+        panel.className = 'markdown-body';
+        panel.id = 'rendered';
+        const tab = { file, source, folder, path, panel, item, button, close, urls: [], scrollY: 0, scrollX: 0, scrollTop: 0 };
+        tabs.push(tab);
+        els.documentTabs.appendChild(item);
+        button.addEventListener('click', () => activateTab(tab));
+        close.addEventListener('click', () => closeTab(tab));
+        button.addEventListener('keydown', event => {
+          const index = tabs.indexOf(tab);
+          const target = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: tabs.length - 1 }[event.key];
+          if (event.key === 'Delete') closeTab(tab);
+          else if (Number.isInteger(target)) {
+            const next = tabs[(target + tabs.length) % tabs.length];
+            activateTab(next);
+            next.button.focus({ preventScroll: true });
+          } else return;
+          event.preventDefault();
+        });
+        return tab;
+      }
+
+      async function activateTab(tab, statusOverride = null) {
+        if (tab === activeTab) return;
+        if (activeTab) {
+          activeTab.scrollY = window.scrollY;
+          activeTab.scrollX = els.workspace.scrollLeft;
+          activeTab.scrollTop = els.workspace.scrollTop;
+        }
+        ++renderRevision; // A pending Mermaid render must not replace the newly selected document.
+        isRendering = false;
+        activeTab = tab;
+        selectedFolder = tab.folder;
+        els.rendered.replaceWith(tab.panel);
+        els.rendered = tab.panel;
+        els.emptyState.hidden = true;
+        els.fileName.textContent = tab.file.name;
+        document.title = tab.file.name + ' — Markdown Print Viewer';
+        updateTabs();
+        updateFolderLabel();
+        if (!tab.result || tab.compat !== els.japaneseCompat.checked) {
+          await renderMarkdown(tab, statusOverride);
+          if (tab !== activeTab) return;
+        } else {
+          localizeDiagramLabels();
+          showRenderResult(tab.result);
+          refreshOutputButtons();
+        }
+        els.workspace.scrollLeft = tab.scrollX;
+        els.workspace.scrollTop = tab.scrollTop;
+        window.scrollTo({ top: tab.scrollY, behavior: 'instant' });
+      }
+
+      function closeTab(tab) {
+        const index = tabs.indexOf(tab);
+        tabs.splice(index, 1);
+        tab.item.remove();
+        if (tab !== exportingTab) revokeObjectUrls(tab);
+        if (!tabs.length) {
+          ++renderRevision;
+          activeTab = null;
+          selectedFolder = { name: '', files: new Map() };
+          updateFolderLabel();
+          isRendering = false;
+          els.rendered.replaceChildren();
+          els.rendered.hidden = true;
+          els.emptyState.hidden = false;
+          els.fileName.textContent = t('noFile');
+          document.title = 'Markdown Print Viewer';
+          setStatus(t('idle'));
+          refreshOutputButtons();
+          updateTabs();
+          els.openBtn.focus({ preventScroll: true });
+          window.scrollTo(0, 0);
           return;
         }
+        if (tab === activeTab) activateTab(tabs[Math.min(index, tabs.length - 1)]);
+        else updateTabs();
+        activeTab.button.focus({ preventScroll: true });
+      }
 
-        const opening = ++fileOpenRevision;
-        ++renderRevision; // Invalidate an older diagram before reading the next file.
-        isRendering = true;
-        els.printBtn.disabled = true;
-        refreshWordButton();
+      // Serialize file reads in launch order. Rendering stays interruptible and inactive tabs render on demand.
+      function openFiles(items, knownPath = null, statusOverride = null) {
+        if (!items.length || !md) return;
+        const folder = selectedFolder;
+        const explicitFolder = !activeTab;
+        ++pendingOpens;
+        refreshOutputButtons();
         setStatus(t('loading'));
-        try {
-          const text = await file.text();
-          if (opening !== fileOpenRevision) return;
-          currentFile = file;
-          currentMarkdownPath = knownPath ? normalizePath(knownPath) : null;
-
-          if (!currentMarkdownPath && folderFiles.size) {
-            currentSource = text.replace(/^\uFEFF/, '');
-            const matchedPath = await identifyMarkdownPathInFolder(file);
-            if (opening !== fileOpenRevision) return;
-            currentMarkdownPath = matchedPath;
-            if (!currentMarkdownPath) currentMarkdownPath = file.name; // selected folder root as explicit fallback base
+        openQueue = openQueue.then(async () => {
+          const documents = [];
+          let failed = 0;
+          for (const item of items) {
+            try {
+              const file = item.kind === 'file' ? await item.getFile() : item;
+              if (!looksLikeMarkdown(file)) continue;
+              const source = (await file.text()).replace(/^\uFEFF/, '');
+              const path = knownPath || await identifyMarkdownPathInFolder(file, source, folder.files, !explicitFolder);
+              // An unrelated document must not silently pick up another tab's images.
+              const base = path || explicitFolder ? folder : { name: '', files: new Map() };
+              documents.push({ file, source, folder: base, path: path || file.name });
+            } catch (_) {
+              ++failed;
+            }
           }
-
-          await renderMarkdown(text, file.name, statusOverride);
-        } catch (err) {
-          if (opening !== fileOpenRevision) return;
-          console.error(err);
-          isRendering = false;
-          els.rendered.setAttribute('aria-busy', 'false');
-          els.printBtn.disabled = !hasDocument;
-          refreshWordButton();
-          setStatus(t('readError'), 'error');
-        }
+          if (!documents.length) {
+            setStatus(t(failed ? 'readError' : 'invalid'), 'error');
+            return;
+          }
+          const [first] = documents.map(doc => addTab(doc.file, doc.source, doc.folder, doc.path));
+          activateTab(first, statusOverride).then(() => {
+            if (failed && activeTab === first) setStatus(t('partialOpen', failed), 'error');
+          });
+        }).catch(() => setStatus(t('readError'), 'error')).finally(() => {
+          --pendingOpens;
+          refreshOutputButtons();
+        });
+        return openQueue;
       }
 
       function relativePathWithoutRoot(file) {
@@ -1599,40 +1779,40 @@
         return normalizePath(parts.join('/')) || file.name;
       }
 
-      async function loadFolderFileList(files) {
+      function loadFolderFileList(files) {
         const list = [...files];
         if (!list.length) return false;
 
-        folderFiles = new Map();
+        const folderFiles = new Map();
         const rawFirst = String(list[0].webkitRelativePath || '').replace(/\\/g, '/');
-        folderRootPrefix = rawFirst.includes('/') ? rawFirst.split('/')[0] : '';
-        currentFolderName = folderRootPrefix || currentFolderName || 'Selected Folder';
+        const name = rawFirst.includes('/') ? rawFirst.split('/')[0] : 'Selected Folder';
 
         for (const file of list) {
           const path = relativePathWithoutRoot(file);
           if (path) folderFiles.set(path, file);
         }
+        selectedFolder = { name, files: folderFiles };
         updateFolderLabel();
         return true;
       }
 
       function rootMarkdownEntries() {
-        return [...folderFiles.entries()].filter(([path, file]) => !path.includes('/') && /\.(md|markdown|mdown|mkd)$/i.test(file.name));
+        return [...selectedFolder.files.entries()].filter(([path, file]) => !path.includes('/') && /\.(md|markdown|mdown|mkd)$/i.test(file.name));
       }
 
       async function handleFolderSelection(files) {
         setStatus(t('folderLoading'));
-        const loaded = await loadFolderFileList(files);
+        const loaded = loadFolderFileList(files);
         if (!loaded) {
           setStatus(t('folderCancelled'));
           return;
         }
 
-        if (!hasDocument) {
+        if (!activeTab) {
           const rootMd = rootMarkdownEntries();
           if (rootMd.length === 1) {
             const [path, file] = rootMd[0];
-            await openFile(file, path, t('autoOpened', file.name));
+            await openFiles([file], path, t('autoOpened', file.name));
           } else if (rootMd.length === 0) {
             setStatus(t('rootMdNone'), 'ok');
           } else {
@@ -1642,10 +1822,15 @@
         }
 
         // Existing Markdown is intentionally preserved. Only establish/refresh its base path and images.
-        const matchedPath = await identifyMarkdownPathInFolder(currentFile);
+        const tab = activeTab;
+        const folder = selectedFolder;
+        const matchedPath = await identifyMarkdownPathInFolder(tab.file, tab.source, folder.files);
+        if (tab !== activeTab || folder !== selectedFolder) return;
+        const currentFolderName = folder.name;
         const exact = !!matchedPath;
-        currentMarkdownPath = matchedPath || currentFileName; // root fallback if the Markdown itself is outside/not identifiable
-        const imageResult = await renderMarkdown(currentSource, currentFileName);
+        tab.folder = folder;
+        tab.path = matchedPath || tab.file.name;
+        const imageResult = await renderMarkdown(tab);
         if (!imageResult || imageResult.mermaidFailed) return;
         if (imageResult && imageResult.total > 0) {
           setStatus(t('folderReadyImages', currentFolderName, imageResult.resolved, imageResult.total), imageResult.resolved === imageResult.total ? 'ok' : 'error');
@@ -1682,12 +1867,7 @@
         return !!(window.docx && window.docx.Document && window.docx.Packer && window.docx.Paragraph && window.docx.TextRun);
       }
 
-      function refreshWordButton() {
-        els.wordBtn.disabled = isRendering || !(hasDocument && docxAvailable());
-        els.wordBtn.title = docxAvailable() ? t('wordTitle') : t('wordUnavailable');
-      }
-
-      function docxDownloadName() {
+      function docxDownloadName(currentFileName) {
         const base = (currentFileName || 'document').replace(/\.(md|markdown|mdown|mkd)$/i, '') || 'document';
         return `${base}.docx`;
       }
@@ -2072,15 +2252,15 @@
       }
 
       async function exportWord() {
-        if (!hasDocument || isRendering) return;
+        if (!activeTab?.result || isRendering || pendingOpens || exportingTab) return;
         if (!docxAvailable()) {
           setStatus(t('wordUnavailable'), 'error');
           return;
         }
 
-        const oldText = els.wordBtn.textContent;
-        els.wordBtn.disabled = true;
-        els.printBtn.disabled = true;
+        const tab = activeTab;
+        exportingTab = tab;
+        refreshOutputButtons();
         setStatus(t('wordExporting'));
         try {
           const stats = {
@@ -2090,11 +2270,11 @@
             numberingInstance: 0,
             flattenedBlocks: 0
           };
-          const blocks = await blocksToWord(els.rendered, { listLevel: 0, quoteLevel: 0 }, stats);
+          const blocks = await blocksToWord(tab.panel, { listLevel: 0, quoteLevel: 0 }, stats);
           if (!blocks.length) blocks.push(new window.docx.Paragraph({ children: [wordTextRun('')] }));
 
           const doc = new window.docx.Document({
-            title: currentFileName || 'Markdown document',
+            title: tab.file.name || 'Markdown document',
             creator: 'Markdown Print Viewer',
             description: 'Generated from Markdown by Markdown Print Viewer',
             numbering: {
@@ -2115,12 +2295,13 @@
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = docxDownloadName();
+          a.download = docxDownloadName(tab.file.name);
           document.body.appendChild(a);
           a.click();
           a.remove();
           setTimeout(() => URL.revokeObjectURL(url), 30000);
 
+          if (tab !== activeTab) return;
           if (stats.imagesTotal > 0) {
             setStatus(t('wordExportedImages', stats.imagesEmbedded, stats.imagesTotal), stats.imagesMissing ? 'error' : 'ok');
           } else {
@@ -2128,11 +2309,11 @@
           }
         } catch (err) {
           console.error('DOCX export failed:', err);
-          setStatus(t('wordError'), 'error');
+          if (tab === activeTab) setStatus(t('wordError'), 'error');
         } finally {
-          els.wordBtn.textContent = oldText;
-          els.printBtn.disabled = !hasDocument;
-          refreshWordButton();
+          exportingTab = null;
+          if (!tabs.includes(tab)) revokeObjectUrls(tab);
+          refreshOutputButtons();
         }
       }
 
@@ -2146,9 +2327,9 @@
 
       els.openBtn.addEventListener('click', () => els.fileInput.click());
       els.fileInput.addEventListener('change', async () => {
-        const file = els.fileInput.files && els.fileInput.files[0];
-        await openFile(file);
+        const files = [...els.fileInput.files];
         els.fileInput.value = '';
+        await openFiles(files);
       });
 
       els.folderBtn.addEventListener('click', () => {
@@ -2179,11 +2360,11 @@
       els.licenseClose.addEventListener('click', () => els.licenseDialog.close());
 
       els.printBtn.addEventListener('click', () => {
-        if (hasDocument && !isRendering) window.print();
+        if (!els.printBtn.disabled) window.print();
       });
       els.japaneseCompat.addEventListener('change', async () => {
         localStorage.setItem('mpv.japaneseCompatibility', els.japaneseCompat.checked ? '1' : '0');
-        if (hasDocument) await renderMarkdown(currentSource, currentFileName);
+        if (activeTab) await renderMarkdown(activeTab);
       });
       els.fontSelect.addEventListener('change', () => applyTypography(true));
       els.sizeSelect.addEventListener('change', () => applyTypography(true));
@@ -2214,14 +2395,13 @@
         dragDepth = 0;
         els.dropOverlay.classList.remove('active');
         const files = [...(e.dataTransfer?.files || [])];
-        const markdownFile = files.find(f => /\.(md|markdown|mdown|mkd)$/i.test(f.name)) || files[0];
-        await openFile(markdownFile);
+        await openFiles(files);
       });
 
       // Keyboard: Ctrl/Cmd+O = open Markdown; Ctrl/Cmd+P remains browser-native print.
       window.addEventListener('keydown', e => {
         const mod = e.ctrlKey || e.metaKey;
-        if (mod && e.key.toLowerCase() === 'p' && isRendering) {
+        if (mod && e.key.toLowerCase() === 'p' && (isRendering || pendingOpens)) {
           e.preventDefault();
           setStatus(t('mermaidRendering'));
         }
@@ -2231,13 +2411,13 @@
         }
       });
 
-      window.addEventListener('beforeunload', revokeObjectUrls);
+      window.addEventListener('beforeunload', () => tabs.forEach(revokeObjectUrls));
 
       initTypography();
       els.japaneseCompat.checked = localStorage.getItem('mpv.japaneseCompatibility') === '1';
       applyLanguage();
       initMarkdown();
-      refreshWordButton();
+      refreshOutputButtons();
     })();
   </script>
 </body>

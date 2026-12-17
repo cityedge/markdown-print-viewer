@@ -113,6 +113,10 @@ Depending on the Android device/version, you may also be able to long-press the 
 
 ## 7. Updating the installed PWA
 
+Starting with v1.8.0, opening another Markdown file from Windows Explorer requests a new app window in supporting browsers. **Open Markdown** and drag and drop inside the app add tabs while preserving your previous document.
+
+After publication, open the app online, reload it and check the version beside the title. Launch settings may take longer to update. Close all app windows, then double-click two different files in succession to check the behavior. If the previous launch setting is still in effect, v1.8.0 opens files delivered to the same window in tabs.
+
 The GitHub Pages PWA normally updates through its Service Worker when the page/app is reloaded or restarted. Routine version updates do not require uninstalling the app.
 
 If a change to `manifest.webmanifest` does not update Windows Markdown file association correctly, uninstalling and reinstalling the PWA can refresh the OS registration.

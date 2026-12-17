@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "appVersion": "1.7.1",
+  "appVersion": "1.8.0",
   "reviewedOn": "2026-11-13",
   "runtime": [
     {
@@ -47,9 +47,9 @@
     }
   ],
   "documents": {
-    "THIRD_PARTY_LICENSES.txt": "4e0f4a4c7b6407977cae7400814131af0e9f48eeb04a62e15c8d85d53cd4cf5f",
+    "THIRD_PARTY_LICENSES.txt": "13805c4a41779c4ef00b44674cf4da39c4ef941a1ac40e35d3558e44b432833e",
     "THIRD_PARTY_SOURCES.md": "1ee3ab13123f57ea58704c6b54ab55d5f7394ab6f1ed62deffe8ce88c35e3949",
-    "licenses.html": "c25eb2ae1ac9be56f53356bd87778087e7f7f329c8a54b9a29db396eb78046cf"
+    "licenses.html": "cafa539ffc9e93bd4de196c6d34ea85e3566e41635bd3ab02dbe676b13546311"
   },
   "components": [
     {

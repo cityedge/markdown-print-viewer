@@ -1,4 +1,4 @@
-# v1.7.1 GitHub Upload Checklist
+# v1.8.0 GitHub Upload Checklist
 
 ## Licenses and distribution
 
@@ -39,10 +39,10 @@
 8. For the relative-image test, use **Open Folder**, select the `examples` folder, then export Word again and confirm the sample image is embedded.
 9. Open `offline/index.html` with the network disconnected and repeat the render, print, and Word-export tests.
 10. Upload the repository contents to GitHub, including the generated `offline/index.html`.
-11. Create/tag the release as `v1.7.1` if desired.
+11. Create/tag the release as `v1.8.0` if desired.
 
-The root `index.html` is the standard CDN edition. `offline/index.html` is the fully self-contained edition generated from the same v1.7.1 application source.
-## v1.7.1 UI check
+The root `index.html` is the standard CDN edition. `offline/index.html` is the fully self-contained edition generated from the same v1.8.0 application source.
+## v1.8.0 UI check
 
 - On a narrow/mobile viewport, tap the Markdown Print Viewer title/icon area.
 - Confirm all controls and the status bar disappear while the title/current filename row remains.
@@ -63,9 +63,11 @@ The root `index.html` is the standard CDN edition. `offline/index.html` is the f
 - Chrome / Edgeでインストール可能と判定されることを確認。
 - PWAをインストール後、Windowsの「プログラムから開く」にMarkdown Print Viewerが表示されることを確認。
 - `.md` をダブルクリックしてPWAが起動し、そのファイルが自動表示されることを確認。
-- PWA起動中に別の `.md` を開き、既存ウィンドウで新しい文書へ切り替わることを確認。
+- PWA起動中にエクスプローラーから別の `.md` を開き、対応環境で新しいウィンドウが開いて最初の文書も読めることを確認。複数選択でも全ファイルが残ることを確認。
+- 同じウィンドウへファイルが渡される環境では、前の文書を残してタブが追加されることを確認。
+- Run `node tests/documents.cjs` to validate the manifest, simulated launch queue, multiple selection, drag and drop, same-named files, reading positions, separate image folders and active-only output in both editions. Verify actual OS launches separately on the installed Windows PWA.
 - 一度オンラインで正常起動した後、ネットワークを切ってPWAが起動し、ローカルMarkdownを表示できることを確認。
-- Confirm `v1.7.1` is visible beside “Markdown Print Viewer” in both expanded and collapsed toolbar states.
+- Confirm `v1.8.0` is visible beside “Markdown Print Viewer” in both expanded and collapsed toolbar states.
 - On GitHub Pages in an installable Chrome/Edge environment, confirm **アプリとしてインストール / Install app** appears in the initial pane.
 - Confirm the install CTA is absent for local `file://` use and when the installed PWA is running in standalone mode.
 - Confirm pressing the CTA opens the browser-native install prompt, and successful installation hides it.
@@ -80,7 +82,7 @@ The root `index.html` is the standard CDN edition. `offline/index.html` is the f
 - Confirm Windows `.md` association is described as a desktop PWA feature and Android is not presented as supporting the same file-association workflow.
 
 
-## v1.7.1 Japanese compatibility regression
+## v1.8.0 Japanese compatibility regression
 
 With **Japanese compatibility** enabled, confirm all three render correctly in the viewer and Word export:
 
@@ -90,7 +92,7 @@ With **Japanese compatibility** enabled, confirm all three render correctly in t
 
 With Japanese compatibility disabled, standard CommonMark/GFM behavior must remain unchanged.
 
-## v1.7.1 print background regression
+## v1.8.0 print background regression
 
 - In Chrome/Edge, open a Markdown document and Print Preview.
 - Turn **Background graphics** ON. Check **1 page per sheet**: page margins and header/footer areas remain white, and the document is black text on white.
